@@ -30,6 +30,12 @@ All modules must import shared types from `@/types` (`types/index.ts`) rather th
 - `MISSION_FAILED`
 - `MISSION_RESTARTED`
 
+## Phase 1 clue-sharing contract
+
+`EnvironmentalClue.targetRole` is the only role that receives an exclusive clue by default. The game state owns an explicit `sharedClueIds: string[]`; a future reducer may add an id only after validating a `SHARE_CLUE` action from the discovering player. The other role can then use `REVIEW_CLUE` to receive that clue in its accessible representation. Exclusive clues are never implicitly shared.
+
+All actions carry `playerId`, `role`, and `timestamp` through `ActionContext`. This keeps identity and role validation server-authoritative without coupling the contracts to a transport. Persistence is intentionally outside the game/data boundary; Supabase variables are placeholders in `.env.example` for a future data-access layer.
+
 ## Module Ownership
 
 - `components/environment/`: 3D scene, terrain, paths, landmarks, movement.

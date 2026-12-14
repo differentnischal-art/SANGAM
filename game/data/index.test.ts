@@ -1,0 +1,5 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { CLUES, PATHS, RADIO_RIDDLE } from "./index";
+test("The Lost Path has three paths and a non-decisive riddle", () => { assert.equal(PATHS.length, 3); assert.match(RADIO_RIDDLE.text, /mountain/i); assert.equal(new Set(CLUES.map((item) => item.pathId)).size, 3); });
+test("neither isolated role clue set identifies the safe route", () => { const blind = CLUES.filter((item) => item.targetRole === "blind-pathfinder"); const deaf = CLUES.filter((item) => item.targetRole === "deaf-explorer"); assert.notEqual(blind.find((item) => item.pathId === "wooden-bridge")?.discoveryHint, "safe"); assert.notEqual(deaf.find((item) => item.pathId === "wooden-bridge")?.discoveryHint, "safe"); assert.ok(blind.some((item) => item.pathId === "wooden-bridge") && deaf.some((item) => item.pathId === "wooden-bridge")); assert.match(blind.find((item) => item.id === "bridge-audio-creak")!.spokenDescription, /creak/i); assert.match(deaf.find((item) => item.id === "bridge-map-supports")!.caption, /supports/i); });

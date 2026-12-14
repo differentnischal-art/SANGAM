@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "noEmit": false, "outDir": ".phase1-test-build", "module": "commonjs", "moduleResolution": "node", "incremental": false },
+  "include": ["types/index.ts", "game/data/index.ts", "game/data/index.test.ts"]
+}

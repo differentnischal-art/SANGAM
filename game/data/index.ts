@@ -1,5 +1,20 @@
-/**
- * Game Data module boundary.
- * Owns paths, clues, riddle, and mission configuration.
- */
-export {};
+import type { EnvironmentalClue, PathId, PlayerRole } from "@/types";
+export interface MissionPath { id: PathId; name: string; landmark: string; scoutingPenaltySeconds: number; }
+export interface RadioRiddle { id: string; text: string; spokenText: string; answerHint: string; }
+export interface MissionData { missionId: "the-lost-path"; radioRiddle: RadioRiddle; paths: readonly MissionPath[]; clues: readonly EnvironmentalClue[]; totalDurationSeconds: number; }
+export const RADIO_RIDDLE: RadioRiddle = { id: "lost-path-radio-riddle", text: "Three roads lead beyond the mountain. One drinks from the river, one sleeps beneath the wooden guardian, and one trembles when the mountain whispers. Trust not the path that answers the mountain's call.", spokenText: "Three roads lead beyond the mountain. One drinks from the river, one sleeps beneath the wooden guardian, and one trembles when the mountain whispers. Trust not the path that answers the mountain's call.", answerHint: "The mountain's warning rules out one route, but the remaining evidence must be compared." };
+export const PATHS: readonly MissionPath[] = [
+  { id: "river-trail", name: "River trail", landmark: "A low river bend below the junction", scoutingPenaltySeconds: 20 },
+  { id: "wooden-bridge", name: "Wooden bridge", landmark: "An old timber bridge beneath a cedar guardian", scoutingPenaltySeconds: 20 },
+  { id: "mountain-trail", name: "Mountain trail", landmark: "A narrow ledge below the whispering mountain", scoutingPenaltySeconds: 20 },
+];
+export const CLUES: readonly EnvironmentalClue[] = [
+  { id: "river-audio-current", pathId: "river-trail", targetRole: "blind-pathfinder", channel: "audio-spatial", audioAsset: "river-current", caption: "Water surges hard against stone; spray reaches the near bank.", spokenDescription: "The river is forceful and close, with spray striking the near bank.", discoveryHint: "Evidence about the river's present strength, not a verdict." },
+  { id: "river-map-floodmark", pathId: "river-trail", targetRole: "deaf-explorer", channel: "visual-map", caption: "The old map marks a seasonal flood channel beside this trail.", spokenDescription: "The historical map marks a seasonal flood channel beside the river trail.", discoveryHint: "The map is old; compare its landmark with the path now." },
+  { id: "bridge-audio-creak", pathId: "wooden-bridge", targetRole: "blind-pathfinder", channel: "audio-spatial", audioAsset: "bridge-creak", caption: "A slow creak answers each measured gust; no beam snaps.", spokenDescription: "The bridge creaks slowly with the wind, but you hear no snapping beams.", discoveryHint: "A sound can indicate age without proving failure." },
+  { id: "bridge-map-supports", pathId: "wooden-bridge", targetRole: "deaf-explorer", channel: "visual-map", caption: "The map's cedar-bridge mark aligns with two intact stone supports.", spokenDescription: "The cedar-bridge landmark aligns with two stone supports that are still intact.", discoveryHint: "Visual evidence corroborates structure, but needs the other role's report." },
+  { id: "mountain-audio-rockfall", pathId: "mountain-trail", targetRole: "blind-pathfinder", channel: "audio-spatial", audioAsset: "distant-rockfall", caption: "Distant rumbling is followed by intermittent cracking above the ledge.", spokenDescription: "You hear distant rumbling and intermittent cracking above the ledge.", discoveryHint: "This matches the radio's warning about the mountain's call." },
+  { id: "mountain-map-crack", pathId: "mountain-trail", targetRole: "deaf-explorer", channel: "visual-map", caption: "A fresh crack crosses the ledge symbol, unlike the faded historical line.", spokenDescription: "A fresh crack crosses the ledge symbol, separate from the faded historical line.", discoveryHint: "The current terrain may be more dangerous than the old map suggests." },
+];
+export const THE_LOST_PATH: MissionData = { missionId: "the-lost-path", radioRiddle: RADIO_RIDDLE, paths: PATHS, clues: CLUES, totalDurationSeconds: 300 };
+export const getCluesForRole = (role: PlayerRole): readonly EnvironmentalClue[] => CLUES.filter((item) => item.targetRole === role);
