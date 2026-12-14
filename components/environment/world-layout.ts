@@ -12,13 +12,13 @@ export interface WorldObservation {
   distanceToHospital: number;
 }
 
-export const EXPLORER_START: [number, number, number] = [0, 0, 8];
-export const HOSPITAL_POSITION: [number, number, number] = [0, 0, -17];
+export const EXPLORER_START: [number, number, number] = [0, 0, 18];
+export const HOSPITAL_POSITION: [number, number, number] = [0, 0, -46];
 
 const pathCenters: Record<PathId, [number, number]> = {
-  "river-trail": [-10, 5],
-  "wooden-bridge": [0, 1],
-  "mountain-trail": [10, 5],
+  "river-trail": [-11, 8],
+  "wooden-bridge": [0, 0],
+  "mountain-trail": [10, -11],
 };
 
 export const getWorldObservation = (x: number, z: number): WorldObservation => {
@@ -44,11 +44,11 @@ export const getWorldObservation = (x: number, z: number): WorldObservation => {
 
 export const getZone = (x: number, z: number): WorldZone => {
   if (Math.hypot(x - HOSPITAL_POSITION[0], z - HOSPITAL_POSITION[2]) < 3.2) return "hospital";
-  if (x > 8 && z < -4) return "landslide-zone";
+  if (x > 8 && z < -10) return "landslide-zone";
   if (Math.abs(x) < 2.6 && z > -3.8 && z < 3.4) return "wooden-bridge";
   if (x < -6.5 && z > -3 && z < 10) return "river-trail";
-  if (x > 6.5 && z > -3 && z < 10) return "mountain-trail";
-  if (z > 5.5) return "village";
+  if (x > 6.5 && z > -10 && z < 13) return "mountain-trail";
+  if (z > 13) return "village";
   return "junction";
 };
 

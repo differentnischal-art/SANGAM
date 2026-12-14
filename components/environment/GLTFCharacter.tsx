@@ -10,9 +10,9 @@ import type { PlayerRole } from "@/types";
 import { CHARACTER_ASSETS } from "./assets";
 
 export type CharacterAnimationMode = "idle" | "walk" | "tpose";
-interface GLTFCharacterProps { role: PlayerRole; position: [number, number, number]; active: boolean; animationMode?: CharacterAnimationMode; groupRef?: Ref<Group>; }
+interface GLTFCharacterProps { role: PlayerRole; position: [number, number, number]; active: boolean; animationMode?: CharacterAnimationMode; animationSpeed?: number; groupRef?: Ref<Group>; }
 
-export function GLTFCharacter({ role, position, active, animationMode = "idle", groupRef }: GLTFCharacterProps) {
+export function GLTFCharacter({ role, position, active, animationMode = "idle", animationSpeed = 1, groupRef }: GLTFCharacterProps) {
   const modelUrl = role === "blind-pathfinder" ? CHARACTER_ASSETS.pathfinder : CHARACTER_ASSETS.explorer;
   const { scene } = useGLTF(modelUrl);
   const { animations } = useGLTF(CHARACTER_ASSETS.animations);
@@ -41,9 +41,9 @@ export function GLTFCharacter({ role, position, active, animationMode = "idle", 
     if (!clip) return;
     mixer.stopAllAction();
     const action = mixer.clipAction(clip, clone);
-    action.reset().fadeIn(0.15).play();
+    action.reset().setEffectiveTimeScale(animationSpeed).fadeIn(0.15).play();
     return () => { action.fadeOut(0.1); mixer.stopAllAction(); };
-  }, [animationMode, animations, clone, mixer]);
+  }, [animationMode, animationSpeed, animations, clone, mixer]);
 
   useFrame((_, delta) => mixer.update(delta));
 

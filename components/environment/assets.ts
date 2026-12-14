@@ -20,6 +20,9 @@ export const DOWNLOADED_ASSET_SCALES = {
   waterfallRiver: 0.42,
 } as const;
 
+/** The available pine asset is retained for the main trail forest. */
+export const PINE_TREE_ASSET = "/models/environment/Stylized%20Nature%20MegaKit%5BStandard%5D/glTF/Pine_1.gltf";
+
 export const ENVIRONMENT_ASSETS = {
   trees: [
     "/models/environment/Stylized%20Nature%20MegaKit%5BStandard%5D/glTF/CommonTree_1.gltf",

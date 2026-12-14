@@ -29,12 +29,15 @@ function FirstPersonController({ onObservationChange }: WorldCanvasProps) {
   const { camera } = useThree();
   const keys = useRef(new Set<string>());
   const position = useRef(new THREE.Vector3(EXPLORER_START[0], 0, EXPLORER_START[2]));
+  const velocity = useRef(new THREE.Vector3());
   const actor = useRef<THREE.Group>(null);
   const lastObservationKey = useRef("");
   const [moving, setMoving] = useState(false);
   const [running, setRunning] = useState(false);
   const forward = useMemo(() => new THREE.Vector3(), []);
   const right = useMemo(() => new THREE.Vector3(), []);
+  const targetVelocity = useMemo(() => new THREE.Vector3(), []);
+  const step = useMemo(() => new THREE.Vector3(), []);
   const input = useMemo(() => new THREE.Vector2(), []);
 
   useEffect(() => {
@@ -59,16 +62,23 @@ function FirstPersonController({ onObservationChange }: WorldCanvasProps) {
     const isMoving = input.lengthSq() > 0;
     setMoving((current) => current === isMoving ? current : isMoving);
     setRunning((current) => current === isRunning ? current : isRunning);
+    targetVelocity.set(0, 0, 0);
     if (isMoving) {
       input.normalize();
       camera.getWorldDirection(forward);
       forward.y = 0;
       forward.normalize();
       right.crossVectors(forward, camera.up).normalize();
-      const speed = (isRunning ? 5.8 : 3.5) * Math.min(delta, 0.05);
-      const candidateX = position.current.x + (forward.x * input.y + right.x * input.x) * speed;
-      const candidateZ = position.current.z + (forward.z * input.y + right.z * input.x) * speed;
+      const speed = isRunning ? 5.8 : 3.5;
+      targetVelocity.set((forward.x * input.y + right.x * input.x) * speed, 0, (forward.z * input.y + right.z * input.x) * speed);
+    }
+    velocity.current.lerp(targetVelocity, 1 - Math.exp(-11 * Math.min(delta, 0.05)));
+    if (velocity.current.lengthSq() > 0.0001) {
+      step.copy(velocity.current).multiplyScalar(Math.min(delta, 0.05));
+      const candidateX = position.current.x + step.x;
+      const candidateZ = position.current.z + step.z;
       if (!canOccupy(candidateX, candidateZ, 0.42)) {
+        velocity.current.set(0, 0, 0);
         setMoving(false);
         setRunning(false);
         return;
@@ -86,5 +96,5 @@ function FirstPersonController({ onObservationChange }: WorldCanvasProps) {
     }
   });
 
-  return <GLTFCharacter role="deaf-explorer" position={[0, 0, 0]} active animationMode={moving ? "walk" : running ? "walk" : "idle"} groupRef={actor} />;
+  return <GLTFCharacter role="deaf-explorer" position={[0, 0, 0]} active animationMode={moving ? "walk" : "idle"} animationSpeed={running ? 1.45 : 1} groupRef={actor} />;
 }

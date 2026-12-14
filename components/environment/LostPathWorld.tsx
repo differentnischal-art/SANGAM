@@ -4,136 +4,207 @@ import { Html } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { Suspense, useMemo, useRef } from "react";
 import * as THREE from "three";
-import { DOWNLOADED_ASSETS, DOWNLOADED_ASSET_SCALES, ENVIRONMENT_ASSETS } from "./assets";
+import { DOWNLOADED_ASSETS, DOWNLOADED_ASSET_SCALES, PINE_TREE_ASSET } from "./assets";
 import { EnvironmentModel } from "./EnvironmentModel";
-import { WORLD_BLOCKERS } from "./collision";
+import { PINE_TREE_TRUNKS, WORLD_BLOCKERS } from "./collision";
 import { HOSPITAL_POSITION } from "./world-layout";
 
+/**
+ * The playable Lost Path world. Static downloaded assets are used as landmarks;
+ * terrain, vegetation, hazards and weather remain procedural so the scene stays
+ * deterministic, inspectable and resilient when an optional GLB fails to load.
+ */
 export function LostPathWorld() {
-  return <group>
-    <StormAtmosphere />
-    <Terrain />
-    <MountainBackdrops />
-    <Suspense fallback={null}><DownloadedLandmarks /></Suspense>
-    <Village />
-    <Hospital />
-    <River />
-    <Paths />
-    <FloodedBridge />
-    <LandslideZone />
-    <Forest />
-    <Rainfall />
-  </group>;
+  return (
+    <group>
+      <StormAtmosphere />
+      <Terrain />
+      <Suspense fallback={null}>
+        <DownloadedLandmarks />
+      </Suspense>
+      <Village />
+      <Hospital />
+      <River />
+      <Paths />
+      <FloodedBridge />
+      <LandslideZone />
+      <Vegetation />
+      <Rainfall />
+      <MistBands />
+    </group>
+  );
+}
+
+function StormAtmosphere() {
+  return (
+    <>
+      <color attach="background" args={["#1a2b3b"]} />
+      <fog attach="fog" args={["#1a2b3b", 22, 78]} />
+      <ambientLight intensity={0.72} color="#9eb4c8" />
+      <hemisphereLight intensity={0.86} color="#7189a6" groundColor="#17251f" />
+      <directionalLight
+        castShadow
+        position={[-24, 10, 24]}
+        intensity={2.15}
+        color="#f2a15e"
+        shadow-mapSize={[1536, 1536]}
+        shadow-camera-near={1}
+        shadow-camera-far={90}
+        shadow-camera-left={-36}
+        shadow-camera-right={36}
+        shadow-camera-top={40}
+        shadow-camera-bottom={-54}
+      />
+      <directionalLight position={[18, 12, -24]} intensity={0.52} color="#8199bb" />
+      <pointLight position={[-18, 6, -38]} intensity={2.2} distance={38} color="#e77b43" />
+    </>
+  );
+}
+
+function Terrain() {
+  return (
+    <group>
+      <mesh receiveShadow position={[0, -0.24, -15]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[56, 78, 1, 1]} />
+        <meshStandardMaterial color="#30483d" roughness={1} />
+      </mesh>
+      <mesh receiveShadow position={[0, -0.08, 17]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[48, 12, 1, 1]} />
+        <meshStandardMaterial color="#53624b" roughness={1} />
+      </mesh>
+      <LowPolyCliff position={[-23, 1.8, -5]} scale={[1.4, 1.2, 1]} color="#3b4b4a" />
+      <LowPolyCliff position={[23, 2.4, -7]} scale={[1.5, 1.6, 1.1]} color="#344448" />
+      <LowPolyCliff position={[-23, 2.2, -27]} scale={[1.5, 1.3, 1]} color="#46554c" />
+      <LowPolyCliff position={[23, 2.8, -30]} scale={[1.6, 1.7, 1.1]} color="#4a5549" />
+      <LowPolyCliff position={[-22, 2, -47]} scale={[1.3, 1.1, 1]} color="#3e504b" />
+      <LowPolyCliff position={[22, 2, -47]} scale={[1.25, 1.2, 1]} color="#3c4d4d" />
+    </group>
+  );
+}
+
+function LowPolyCliff({ position, scale, color }: { position: [number, number, number]; scale: [number, number, number]; color: string }) {
+  return (
+    <mesh castShadow receiveShadow position={position} scale={scale}>
+      <coneGeometry args={[5.6, 5.2, 7]} />
+      <meshStandardMaterial color={color} roughness={1} flatShading />
+    </mesh>
+  );
 }
 
 function DownloadedLandmarks() {
   return <group>
-    <EnvironmentModel url={DOWNLOADED_ASSETS.mountainRange} position={[0, -0.5, -18]} scale={DOWNLOADED_ASSET_SCALES.mountainRange} />
-    <EnvironmentModel url={DOWNLOADED_ASSETS.waterfallRiver} position={[-4, 4.5, -11]} scale={DOWNLOADED_ASSET_SCALES.waterfallRiver} />
-    <EnvironmentModel url={DOWNLOADED_ASSETS.villageHouse} position={[-14, 0, 9]} scale={DOWNLOADED_ASSET_SCALES.villageHouse} />
-  </group>;
-}
-
-function StormAtmosphere() {
-  return <>
-    <color attach="background" args={["#152a35"]} />
-    <fog attach="fog" args={["#152a35", 15, 48]} />
-    <ambientLight intensity={0.8} color="#9fb9bf" />
-    <directionalLight castShadow position={[-8, 16, 8]} intensity={1.35} color="#bfd7dc" shadow-mapSize={[1024, 1024]} />
-    <hemisphereLight intensity={0.45} color="#9bb8c4" groundColor="#17251f" />
-  </>;
-}
-
-function Terrain() {
-  return <group>
-    <mesh receiveShadow rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.18, -3]}>
-      <planeGeometry args={[48, 40, 8, 8]} />
-      <meshStandardMaterial color="#334a3e" roughness={1} />
-    </mesh>
-    <mesh receiveShadow position={[0, -0.08, 5]} rotation={[-Math.PI / 2, 0, 0]}>
-      <planeGeometry args={[42, 12]} />
-      <meshStandardMaterial color="#465946" roughness={1} />
-    </mesh>
-  </group>;
-}
-
-function MountainBackdrops() {
-  const backdrops: [number, number, number, number, number][] = [
-    [-17, 3, -5, 7, 10], [17, 4, -7, 8, 13], [-10, 2, -15, 9, 9], [11, 2, -17, 10, 11],
-  ];
-  return <group>
-    {backdrops.map(([x, y, z, radius, height], index) => <mesh key={index} castShadow position={[x, y, z]} rotation={[0, index % 2 ? 0.12 : -0.12, index % 2 ? -0.1 : 0.1]}>
-      <coneGeometry args={[radius, height, 7]} />
-      <meshStandardMaterial color={index % 2 ? "#33454a" : "#3f514a"} roughness={1} />
-    </mesh>)}
+    {/* The downloaded water landmark is aligned to the same world origin as the bridge. */}
+    <EnvironmentModel url={DOWNLOADED_ASSETS.waterfallRiver} position={[0, -0.72, 0]} rotation={[0, 0, 0]} scale={DOWNLOADED_ASSET_SCALES.waterfallRiver} />
+    <EnvironmentModel url={DOWNLOADED_ASSETS.villageHouse} position={[-14, -0.02, 17]} rotation={[0, 0.16, 0]} scale={DOWNLOADED_ASSET_SCALES.villageHouse} />
+    <EnvironmentModel url={DOWNLOADED_ASSETS.villageHouse} position={[13.5, -0.02, 16]} rotation={[0, -0.22, 0]} scale={DOWNLOADED_ASSET_SCALES.villageHouse * 0.94} />
+    <EnvironmentModel url={DOWNLOADED_ASSETS.villageHouse} position={[7.2, -0.02, 18]} rotation={[0, 0.6, 0]} scale={DOWNLOADED_ASSET_SCALES.villageHouse * 0.82} />
   </group>;
 }
 
 function Village() {
   return <group>
-    <House position={[-14, 0, 9]} scale={1.2} />
-    <House position={[-10, 0, 11]} scale={0.9} />
-    <House position={[14, 0, 10]} scale={1.1} />
-    <House position={[17, 0, 6]} scale={0.8} />
-    <Html position={[-13, 2.6, 9]} center distanceFactor={20}><span className="rounded bg-slate-950/75 px-2 py-1 text-[10px] font-bold text-white">Rain-soaked village</span></Html>
+    <VillageCourtyard position={[-14, 0, 17]} />
+    <VillageCourtyard position={[13.5, 0, 16]} rotation={-0.2} />
+    <VillageCourtyard position={[7.2, 0, 18]} rotation={0.6} scale={0.84} />
+    <PrayerFlagLine />
+    <LandmarkLabel position={[-10.4, 2.9, 17.5]} text="RAIN-SOAKED VILLAGE" />
   </group>;
 }
 
-function House({ position, scale }: { position: [number, number, number]; scale: number }) {
-  return <group position={position} scale={scale}>
-    <mesh castShadow receiveShadow position={[0, 1, 0]}><boxGeometry args={[3, 2, 2.4]} /><meshStandardMaterial color="#696258" roughness={0.95} /></mesh>
-    <mesh castShadow position={[0, 2.35, 0]} rotation={[0, Math.PI / 4, 0]}><coneGeometry args={[2.25, 1.1, 4]} /><meshStandardMaterial color="#3d4142" roughness={1} /></mesh>
-    <mesh position={[0, 0.85, 1.23]}><boxGeometry args={[0.45, 0.8, 0.03]} /><meshStandardMaterial color="#e89b43" emissive="#6b3d13" emissiveIntensity={0.8} /></mesh>
+function VillageCourtyard({ position, rotation = 0, scale = 1 }: { position: [number, number, number]; rotation?: number; scale?: number }) {
+  return <group position={position} rotation={[0, rotation, 0]} scale={scale}>
+    <mesh receiveShadow position={[0, -0.04, 0]} rotation={[-Math.PI / 2, 0, 0]}><circleGeometry args={[2.9, 8]} /><meshStandardMaterial color="#6d6556" roughness={1} /></mesh>
+    <mesh castShadow position={[0, 0.55, 1.8]} rotation={[0, 0, 0.06]}><boxGeometry args={[1.8, 0.1, 0.1]} /><meshStandardMaterial color="#6b4d39" roughness={1} /></mesh>
+    <mesh castShadow position={[-1.2, 0.42, -1]} rotation={[0, 0, 0.1]}><cylinderGeometry args={[0.08, 0.11, 1.5, 6]} /><meshStandardMaterial color="#594235" roughness={1} /></mesh>
   </group>;
+}
+
+function PrayerFlagLine() {
+  return <group position={[0, 0, 17.2]}>{[-3, -1.5, 0, 1.5, 3].map((x, index) => <group key={x} position={[x, 0, 0]}>
+    <mesh castShadow position={[0, 1.1, 0]}><cylinderGeometry args={[0.025, 0.035, 2.2, 5]} /><meshStandardMaterial color="#4d392e" /></mesh>
+    <mesh position={[0.12, 1.7, 0]} rotation={[0, 0, -0.1]}><planeGeometry args={[0.34, 0.22]} /><meshBasicMaterial color={index % 2 ? "#d36d5b" : "#e7b45f"} side={THREE.DoubleSide} /></mesh>
+  </group>)}</group>;
 }
 
 function Hospital() {
   return <group position={HOSPITAL_POSITION}>
-    <mesh castShadow receiveShadow position={[0, 1.6, 0]}><boxGeometry args={[5, 3.2, 4]} /><meshStandardMaterial color="#b7c3c0" roughness={0.85} /></mesh>
-    <mesh castShadow position={[0, 3.6, 0]} rotation={[0, Math.PI / 4, 0]}><coneGeometry args={[3.7, 1.5, 4]} /><meshStandardMaterial color="#566a6c" roughness={0.95} /></mesh>
-    <mesh position={[0, 1.9, 2.03]}><boxGeometry args={[1.1, 0.22, 0.04]} /><meshStandardMaterial color="#b4232e" emissive="#4b1118" emissiveIntensity={0.55} /></mesh>
-    <mesh position={[0, 2.45, 2.03]}><boxGeometry args={[0.22, 1.1, 0.04]} /><meshStandardMaterial color="#b4232e" emissive="#4b1118" emissiveIntensity={0.55} /></mesh>
-    <pointLight position={[0, 2, 2.5]} intensity={1.2} distance={7} color="#ffd89a" />
-    <Html position={[0, 4.8, 0]} center distanceFactor={18}><span className="rounded bg-rose-950/85 px-2 py-1 text-xs font-black text-rose-100">HOSPITAL · MEDICINE</span></Html>
+    <mesh castShadow receiveShadow position={[0, 1.55, 0]}><boxGeometry args={[5.4, 3.1, 4.4]} /><meshStandardMaterial color="#b9c7c5" roughness={0.84} /></mesh>
+    <mesh castShadow position={[0, 3.55, 0]} rotation={[0, Math.PI / 4, 0]}><coneGeometry args={[3.9, 1.35, 4]} /><meshStandardMaterial color="#536c70" roughness={0.92} /></mesh>
+    <mesh position={[0, 1.85, 2.23]}><boxGeometry args={[1.22, 0.22, 0.05]} /><meshStandardMaterial color="#b62a3b" emissive="#5a1220" emissiveIntensity={0.5} /></mesh>
+    <mesh position={[0, 2.4, 2.23]}><boxGeometry args={[0.22, 1.2, 0.05]} /><meshStandardMaterial color="#b62a3b" emissive="#5a1220" emissiveIntensity={0.5} /></mesh>
+    <mesh receiveShadow position={[0, 0.04, 2.7]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[4, 4]} /><meshStandardMaterial color="#8b897b" roughness={1} /></mesh>
+    <pointLight position={[0, 2, 2.8]} intensity={1.2} distance={8} color="#ffd79a" />
+    <LandmarkLabel position={[0, 4.9, 0]} text="HOSPITAL · MEDICINE" tone="rose" />
   </group>;
 }
 
 function Paths() {
   return <group>
-    <PathSurface position={[-10, 0.01, 5]} rotation={0.08} width={3.2} length={16} color="#706553" />
-    <PathSurface position={[0, 0.01, -8]} rotation={0} width={3.1} length={22} color="#746a58" />
-    <PathSurface position={[10, 0.02, 4]} rotation={-0.35} width={3} length={16} color="#665e50" />
-    <PathSurface position={[8, 0.03, -10]} rotation={-0.7} width={2} length={9} color="#7b6c57" />
-    <LandmarkLabel position={[-10, 0.08, 10]} text="River trail" />
-    <LandmarkLabel position={[0, 0.08, 5]} text="Flooded bridge" />
-    <LandmarkLabel position={[10, 0.08, 10]} text="Mountain trail" />
-    <LandmarkLabel position={[8, 0.08, -14]} text="Hidden path" />
+    <PathRibbon points={[[-1.5, 17.7], [-6, 15], [-11, 11], [-15, 7]]} width={3.1} color="#766957" />
+    <PathRibbon points={[[0, 18], [0, 11], [0, 5], [0, 0], [0, -6], [4, -12], [10, -16]]} width={3.2} color="#83745f" />
+    <PathRibbon points={[[1.7, 17.5], [6, 15], [10, 11], [13, 5], [13, 0]]} width={3} color="#6d6452" />
+    <PathRibbon points={[[10, -16], [8, -21], [7, -27], [5, -33], [2.5, -39], [0, -46]]} width={2.7} color="#71604f" />
+    <PathRibbon points={[[-13, 7], [-16, 2], [-17, -5], [-16, -12]]} width={2.2} color="#6d604f" />
+    <LandmarkLabel position={[-11.2, 0.05, 10.8]} text="FOREST TRAIL" />
+    <LandmarkLabel position={[0, 0.28, 3.8]} text="FLOODED BRIDGE" />
+    <LandmarkLabel position={[11.5, 0.05, 7.5]} text="MOUNTAIN TRAIL" />
+    <LandmarkLabel position={[7.5, 0.05, -25]} text="HIDDEN PATH" />
   </group>;
 }
 
-function PathSurface({ position, rotation, width, length, color }: { position: [number, number, number]; rotation: number; width: number; length: number; color: string }) {
-  return <mesh receiveShadow position={position} rotation={[-Math.PI / 2, 0, rotation]}><planeGeometry args={[width, length]} /><meshStandardMaterial color={color} roughness={1} /></mesh>;
+function PathRibbon({ points, width, color }: { points: [number, number][]; width: number; color: string }) {
+  const geometry = useMemo(() => {
+    const vertices: number[] = [];
+    const indices: number[] = [];
+    points.forEach(([x, z], index) => {
+      const previous = points[Math.max(0, index - 1)]!;
+      const next = points[Math.min(points.length - 1, index + 1)]!;
+      const dx = next[0] - previous[0];
+      const dz = next[1] - previous[1];
+      const length = Math.max(Math.hypot(dx, dz), 0.001);
+      const nx = -dz / length;
+      const nz = dx / length;
+      vertices.push(x + nx * width / 2, 0.015, z + nz * width / 2, x - nx * width / 2, 0.015, z - nz * width / 2);
+      if (index > 0) {
+        const base = index * 2;
+        indices.push(base - 2, base - 1, base, base, base - 1, base + 1);
+      }
+    });
+    const result = new THREE.BufferGeometry();
+    result.setAttribute("position", new THREE.Float32BufferAttribute(vertices, 3));
+    result.setIndex(indices);
+    result.computeVertexNormals();
+    return result;
+  }, [points, width]);
+  return <mesh receiveShadow geometry={geometry}><meshStandardMaterial color={color} roughness={1} /></mesh>;
 }
 
-function LandmarkLabel({ position, text }: { position: [number, number, number]; text: string }) {
-  return <Html position={position} center distanceFactor={19}><span className="rounded bg-slate-950/80 px-2 py-1 text-[10px] font-bold text-white">{text}</span></Html>;
+function LandmarkLabel({ position, text, tone = "slate" }: { position: [number, number, number]; text: string; tone?: "slate" | "rose" }) {
+  return <Html position={position} center distanceFactor={20} zIndexRange={[1, 2]}><span className={`rounded border px-2 py-1 text-[10px] font-black tracking-wide ${tone === "rose" ? "border-rose-300/30 bg-rose-950/90 text-rose-100" : "border-white/15 bg-slate-950/80 text-white"}`}>{text}</span></Html>;
 }
 
 function River() {
-  const waterRef = useRef<THREE.Group>(null);
-  useFrame((state) => {
-    if (waterRef.current) waterRef.current.position.x = Math.sin(state.clock.elapsedTime * 1.5) * 0.08;
+  const streamRef = useRef<THREE.Group>(null);
+  const streamPhases = useMemo(() => Array.from({ length: 20 }, (_, index) => ({ x: -27 + index * 2.8, z: (index % 3 - 1) * 0.52, width: 1.1 + (index % 3) * 0.35 })), []);
+  useFrame((_, delta) => {
+    if (!streamRef.current) return;
+    streamRef.current.children.forEach((child, index) => {
+      child.position.x += delta * (2.1 + (index % 3) * 0.35);
+      if (child.position.x > 27) child.position.x = -27;
+    });
   });
-  return <group position={[0, -0.06, 0]}>
-    <mesh receiveShadow><boxGeometry args={[46, 0.12, 3.5]} /><meshStandardMaterial color="#285f75" roughness={0.22} metalness={0.18} /></mesh>
-    <group ref={waterRef}>{[-18, -13, -8, -3, 2, 7, 12, 17].map((x) => <mesh key={x} position={[x, 0.09, Math.sin(x) * 0.6]} rotation={[0, 0, 0.18]}><boxGeometry args={[3.2, 0.035, 0.12]} /><meshStandardMaterial color="#b7e0e1" emissive="#164e63" emissiveIntensity={0.5} /></mesh>)}</group>
+  return <group position={[0, -0.1, 0]}>
+    <mesh receiveShadow><boxGeometry args={[56, 0.16, 3.6]} /><meshStandardMaterial color="#1c6178" roughness={0.18} metalness={0.22} /></mesh>
+    <mesh receiveShadow position={[0, -0.03, -2.25]}><boxGeometry args={[56, 0.22, 0.85]} /><meshStandardMaterial color="#596354" roughness={1} /></mesh>
+    <mesh receiveShadow position={[0, -0.03, 2.25]}><boxGeometry args={[56, 0.22, 0.85]} /><meshStandardMaterial color="#596354" roughness={1} /></mesh>
+    <group ref={streamRef}>{streamPhases.map((stream, index) => <mesh key={index} position={[stream.x, 0.11, stream.z]} rotation={[0, 0, index % 2 ? 0.08 : -0.08]}><boxGeometry args={[stream.width, 0.025, 0.11]} /><meshBasicMaterial color="#bee8eb" transparent opacity={0.5} /></mesh>)}</group>
   </group>;
 }
 
 function FloodedBridge() {
   return <group position={[0, 0.52, 0]}>
     <Suspense fallback={<ProceduralBridge />}><EnvironmentModel url={DOWNLOADED_ASSETS.bridge} position={[0, -0.52, 0]} scale={DOWNLOADED_ASSET_SCALES.bridge} /></Suspense>
-    <pointLight position={[0, 0.9, 0]} color="#7cd6df" intensity={0.55} distance={4} />
+    <pointLight position={[0, 0.95, 0]} color="#7cd6df" intensity={0.5} distance={5} />
   </group>;
 }
 
@@ -145,51 +216,73 @@ function ProceduralBridge() {
 }
 
 function LandslideZone() {
-  const debris: [number, number, number, number][] = [
-    [8.7, 0.55, -5.2, 1.2], [10.2, 0.75, -6.1, 1.5], [11.9, 0.5, -5, 1], [9.7, 0.45, -7.5, 0.9], [12.5, 0.65, -7.2, 1.3],
-  ];
   return <group>
-    {debris.map(([x, y, z, scale], index) => <EnvironmentModel key={index} url={ENVIRONMENT_ASSETS.rocks[index % ENVIRONMENT_ASSETS.rocks.length] ?? ENVIRONMENT_ASSETS.rocks[0]} position={[x, y, z]} rotation={[0.1, index * 0.7, -0.08]} scale={scale} />)}
-    <mesh position={[10.6, 0.8, -6.4]} rotation={[0, 0, -0.25]}><boxGeometry args={[5.4, 1.5, 0.6]} /><meshStandardMaterial color="#53443b" roughness={1} /></mesh>
-    <HazardMarker position={[8, 1.4, -4.2]} text="LANDSLIDE · KEEP CLEAR" />
+    <mesh receiveShadow position={[10.6, 0.72, -6.4]} rotation={[0, 0, -0.24]}><boxGeometry args={[5.8, 1.35, 0.75]} /><meshStandardMaterial color="#4e4038" roughness={1} /></mesh>
+    {Array.from({ length: 9 }, (_, index) => {
+      const x = 8.2 + (index % 4) * 1.55;
+      const z = -5.3 - Math.floor(index / 4) * 1.2 - (index % 2) * 0.2;
+      return <Rock key={index} position={[x, 0.32 + (index % 3) * 0.16, z]} scale={0.55 + (index % 3) * 0.18} rotation={index * 0.4} />;
+    })}
+    <HazardMarker position={[7.8, 1.35, -4.2]} text="LANDSLIDE · KEEP CLEAR" />
   </group>;
 }
 
 function HazardMarker({ position, text }: { position: [number, number, number]; text: string }) {
-  return <group position={position}>
-    <mesh castShadow><cylinderGeometry args={[0.06, 0.06, 2.2, 6]} /><meshStandardMaterial color="#261f1b" /></mesh>
-    <mesh position={[0, 0.62, 0]}><boxGeometry args={[1.7, 0.45, 0.08]} /><meshStandardMaterial color="#c6653d" emissive="#57291e" emissiveIntensity={0.25} /></mesh>
-    <Html position={[0, 1.2, 0]} center distanceFactor={16}><span className="rounded bg-rose-950/90 px-2 py-1 text-[10px] font-black text-rose-100">{text}</span></Html>
+  return <group position={position}><mesh castShadow><cylinderGeometry args={[0.06, 0.06, 2.2, 6]} /><meshStandardMaterial color="#261f1b" /></mesh><mesh position={[0, 0.62, 0]}><boxGeometry args={[1.7, 0.45, 0.08]} /><meshStandardMaterial color="#c6653d" emissive="#57291e" emissiveIntensity={0.25} /></mesh><LandmarkLabel position={[0, 1.2, 0]} text={text} tone="rose" /></group>;
+}
+
+function Vegetation() {
+  return <group>
+    <Suspense fallback={<ProceduralPineForest />}>
+      {PINE_TREE_TRUNKS.map((tree, index) => <WindPineTree key={`${tree.x}-${tree.z}`} position={[tree.x, 0, tree.z]} scale={index % 4 === 0 ? 1.7 : 1.45} phase={index * 0.37} />)}
+    </Suspense>
+    <group>{WORLD_BLOCKERS.map((rock, index) => <Rock key={index} position={[rock.x, rock.radius * 0.3, rock.z]} scale={rock.radius * 0.8} rotation={index * 0.6} />)}</group>
   </group>;
 }
 
-function Forest() {
-  const trees: [number, number, number][] = [
-    [-18, 0, 3], [-18, 0, -5], [-16, 0, -14], [-11, 0, -16], [-5, 0, -17], [5, 0, -18], [15, 0, -17], [18, 0, -10], [18, 0, 1], [18, 0, 12], [-18, 0, 12], [-8, 0, 12], [7, 0, 12],
-  ];
-  return <group>{trees.map((position, index) => <EnvironmentModel key={index} url={ENVIRONMENT_ASSETS.trees[index % ENVIRONMENT_ASSETS.trees.length] ?? ENVIRONMENT_ASSETS.trees[0]} position={position} rotation={[0, index * 0.55, 0]} scale={2.4 + (index % 3) * 0.4} />)}</group>;
+function WindPineTree({ position, scale, phase }: { position: [number, number, number]; scale: number; phase: number }) {
+  const group = useRef<THREE.Group>(null);
+  useFrame(({ clock }) => {
+    if (group.current) group.current.rotation.z = Math.sin(clock.elapsedTime * 1.1 + phase) * 0.018;
+  });
+  return <group ref={group} position={position} scale={scale}><EnvironmentModel url={PINE_TREE_ASSET} /></group>;
+}
+
+function ProceduralPineForest() {
+  return <group>{PINE_TREE_TRUNKS.map((tree, index) => <group key={`${tree.x}-${tree.z}`} position={[tree.x, 0, tree.z]} scale={index % 4 === 0 ? 1.7 : 1.45}><mesh castShadow receiveShadow position={[0, 1.1, 0]}><cylinderGeometry args={[0.13, 0.22, 2.2, 6]} /><meshStandardMaterial color="#554338" roughness={1} /></mesh><mesh castShadow receiveShadow position={[0, 2.35, 0]}><coneGeometry args={[1.05, 2.2, 7]} /><meshStandardMaterial color="#274d42" roughness={1} flatShading /></mesh><mesh castShadow receiveShadow position={[0, 3.2, 0]}><coneGeometry args={[0.74, 1.55, 7]} /><meshStandardMaterial color="#2d5d4a" roughness={1} flatShading /></mesh></group>)}</group>;
+}
+
+function Rock({ position, scale, rotation }: { position: [number, number, number]; scale: number; rotation: number }) {
+  return <mesh castShadow receiveShadow position={position} rotation={[0.1, rotation, -0.08]} scale={scale}><dodecahedronGeometry args={[1, 0]} /><meshStandardMaterial color="#59615c" roughness={1} flatShading /></mesh>;
 }
 
 function Rainfall() {
   const rainRef = useRef<THREE.InstancedMesh>(null);
-  const drops = useMemo(() => Array.from({ length: 280 }, (_, index) => ({ x: ((index * 37) % 400) / 10 - 20, y: ((index * 71) % 150) / 10 + 2, z: ((index * 53) % 340) / 10 - 20, speed: 4 + (index % 5) })), []);
+  const drops = useMemo(() => Array.from({ length: 560 }, (_, index) => ({ x: ((index * 37) % 520) / 10 - 26, y: ((index * 71) % 190) / 10 + 1, z: ((index * 53) % 740) / 10 - 52, speed: 7 + (index % 5) * 0.8 })), []);
   const dummy = useMemo(() => new THREE.Object3D(), []);
   useFrame((_, delta) => {
     if (!rainRef.current) return;
     drops.forEach((drop, index) => {
       drop.y -= drop.speed * delta;
-      if (drop.y < 0) drop.y = 17;
+      drop.x += delta * 0.55;
+      if (drop.y < 0) drop.y = 20;
+      if (drop.x > 26) drop.x = -26;
       dummy.position.set(drop.x, drop.y, drop.z);
-      dummy.rotation.set(0.2, 0, -0.12);
+      dummy.rotation.set(0.18, 0, -0.08);
       dummy.updateMatrix();
       rainRef.current!.setMatrixAt(index, dummy.matrix);
     });
     rainRef.current.instanceMatrix.needsUpdate = true;
   });
-  return <instancedMesh ref={rainRef} args={[undefined, undefined, drops.length]}>
-    <cylinderGeometry args={[0.008, 0.008, 0.8, 4]} />
-    <meshBasicMaterial color="#b9d6dc" transparent opacity={0.32} />
-  </instancedMesh>;
+  return <instancedMesh ref={rainRef} args={[undefined, undefined, drops.length]}><cylinderGeometry args={[0.008, 0.008, 0.92, 4]} /><meshBasicMaterial color="#b9d6dc" transparent opacity={0.3} /></instancedMesh>;
+}
+
+function MistBands() {
+  const group = useRef<THREE.Group>(null);
+  useFrame(({ clock }) => {
+    if (group.current) group.current.position.x = Math.sin(clock.elapsedTime * 0.08) * 1.4;
+  });
+  return <group ref={group} position={[0, 3.2, -10]}><mesh><planeGeometry args={[38, 2.2]} /><meshBasicMaterial color="#bfd5d2" transparent opacity={0.055} depthWrite={false} /></mesh><mesh position={[-10, 2.2, -5]}><planeGeometry args={[24, 1.4]} /><meshBasicMaterial color="#aac9cd" transparent opacity={0.04} depthWrite={false} /></mesh></group>;
 }
 
 export const WORLD_COLLISION_BLOCKERS = WORLD_BLOCKERS;

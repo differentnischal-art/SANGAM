@@ -20,5 +20,5 @@ test("world collision blocks rocks while allowing nearby open ground", () => {
 test("independent hazard colliders block river water and landslide debris but keep the bridge open", () => {
   assert.equal(canOccupy(-10.6, 0), false);
   assert.equal(canOccupy(0, 0), true);
-  assert.equal(canOccupy(10.6, -6.4), false);
+  assert.equal(canOccupy(12, -16), false);
 });
