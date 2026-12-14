@@ -2,7 +2,7 @@
 
 **Mission:** The Lost Path  
 **Related documents:** [prd.md](../prd.md), [architecture.md](../architecture.md), [shared-contracts.md](./shared-contracts.md)  
-**Status:** Phase 2 implemented; awaiting approval before Phase 3
+**Status:** Phase 3 implemented; awaiting approval before Phase 4
 
 ---
 
@@ -145,7 +145,7 @@ types/index.ts (no dependencies)
 ## 7. Interfaces & Testing Requirements
 
 ### 7.1 Core Interfaces
-- `GameAction`: Discriminated union (`START_MISSION`, `SOLVE_RIDDLE`, `SCOUT_PATH`, `REVIEW_CLUE`, `PROPOSE_ROUTE`, `CONFIRM_ROUTE`, `CANCEL_ROUTE`, `TICK_TIMER`, `SET_PLAYER_CONNECTION`, `SEND_MESSAGE`, `RESTART_MISSION`).
+- `GameAction`: Discriminated union (`START_MISSION`, `SET_PLAYER_READY`, `SOLVE_RIDDLE`, `SCOUT_PATH`, `REVIEW_CLUE`, `SHARE_CLUE`, `PROPOSE_ROUTE`, `CONFIRM_ROUTE`, `CANCEL_ROUTE`, `TICK_TIMER`, `SET_PLAYER_CONNECTION`, `SEND_MESSAGE`, `RESTART_MISSION`).
 - `SessionAdapter`:
   - `getState(role?: PlayerRole): GameState`
   - `dispatch(action: GameAction): ActionResult`

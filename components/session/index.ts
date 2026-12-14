@@ -1,4 +1,1 @@
-/**
- * Session UI components (local demo / multiplayer status).
- */
-export {};
+export { LocalRoleSwitcher } from "./LocalRoleSwitcher";

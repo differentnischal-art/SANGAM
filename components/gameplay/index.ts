@@ -1,4 +1,1 @@
-/**
- * Gameplay components (riddle, map, scouting, route choice).
- */
-export {};
+export { GameClient } from "./GameClient";

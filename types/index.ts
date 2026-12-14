@@ -55,6 +55,7 @@ type Action<T extends string, P extends object = object> = { type: T } & ActionC
 export type GameAction =
   | Action<"START_MISSION"> | Action<"ADVANCE_TO_RIDDLE"> | Action<"ENTER_JUNCTION"> | Action<"SOLVE_RIDDLE">
   | Action<"CANCEL_ROUTE"> | Action<"COMPLETE_OBSTACLE"> | Action<"DELIVER_MEDICINE"> | Action<"RESTART_MISSION"> | Action<"TICK_TIMER">
+  | Action<"SET_PLAYER_READY", { ready: boolean }>
   | Action<"SCOUT_PATH", { pathId: PathId }> | Action<"PROPOSE_ROUTE", { pathId: PathId }> | Action<"CONFIRM_ROUTE", { pathId: PathId }>
   | Action<"REVIEW_CLUE", { clueId: string }> | Action<"SHARE_CLUE", { clueId: string }>
   | Action<"SET_PLAYER_CONNECTION", { connected: boolean }>

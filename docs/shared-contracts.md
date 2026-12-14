@@ -40,6 +40,12 @@ All actions carry `playerId`, `role`, and `timestamp` through `ActionContext`. T
 
 `game/events/` provides a synchronous typed `GameEventBus`. `game/systems/timer.ts` derives elapsed and remaining time from timestamps, pause state, accumulated pause time, and penalties; it does not use browser intervals. `scouting.ts` and `route-decision.ts` are immutable state transformations that validate action identity, role, connection, phase, and route agreement. They do not own the Phase 3 reducer or session lifecycle.
 
+## Phase 3 core and local session
+
+`game/core/` now owns the pure reducer, central action validation, deterministic mission transitions, timeout/failure handling, role-scoped projections, and event publication through the Phase 2 bus. Invalid actions return `{ valid: false, reason }` without a state and do not mutate the input. `getVisibleStateForRole` exposes only discovered clues for the requested role plus explicitly shared clue ids.
+
+`lib/session/` provides the transport-neutral `SessionAdapter` and in-memory `LocalSession`. It maintains two temporary player identities, role switching, projected subscriptions, message dispatch, and the shared event bus. It contains no game rules; a future multiplayer adapter can dispatch the same `GameAction` values through the same core entry points.
+
 ## Module Ownership
 
 - `components/environment/`: 3D scene, terrain, paths, landmarks, movement.
