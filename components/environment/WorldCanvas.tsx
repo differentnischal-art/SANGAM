@@ -1,74 +1,90 @@
 "use client";
 
+import { PointerLockControls } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
-import type { PlayerRole } from "@/types";
+import type { WorldObservation } from "./world-layout";
+import { EXPLORER_START, getWorldObservation } from "./world-layout";
 import { canOccupy } from "./collision";
-import { ForestJunction, SceneAtmosphere } from "./ForestJunction";
 import { GLTFCharacter } from "./GLTFCharacter";
+import { LostPathWorld } from "./LostPathWorld";
 
-export type WorldPosition = [number, number, number];
-export type WorldPositions = Record<PlayerRole, WorldPosition>;
+interface WorldCanvasProps {
+  onObservationChange: (observation: WorldObservation) => void;
+}
 
-interface WorldCanvasProps { activeRole: PlayerRole; positions: WorldPositions; onPositionsChange: (positions: WorldPositions) => void; onMovement: (role: PlayerRole, position: WorldPosition) => void; onStopped?: (role: PlayerRole) => void; }
-
-export function WorldCanvas({ activeRole, positions, onPositionsChange, onMovement }: WorldCanvasProps) {
-  const [moving, setMoving] = useState<Record<PlayerRole, boolean>>({ "blind-pathfinder": false, "deaf-explorer": false });
-  return <div className="absolute inset-0 overflow-hidden bg-slate-950" aria-label="The Lost Path 3D forest junction">
-    <Canvas shadows camera={{ position: [8, 8, 12], fov: 45 }} dpr={[1, 1.5]}>
-      <SceneAtmosphere>
-        <ForestJunction />
-        <GLTFCharacter role="blind-pathfinder" position={positions["blind-pathfinder"]} active={activeRole === "blind-pathfinder"} animationMode={moving["blind-pathfinder"] ? "walk" : "idle"} />
-        <GLTFCharacter role="deaf-explorer" position={positions["deaf-explorer"]} active={activeRole === "deaf-explorer"} animationMode={moving["deaf-explorer"] ? "walk" : "idle"} />
-        <MovementController activeRole={activeRole} positions={positions} onPositionsChange={onPositionsChange} onMovement={(role, position) => { onMovement(role, position); setMoving((current) => ({ ...current, [role]: true })); }} onStopped={(role) => setMoving((current) => ({ ...current, [role]: false }))} />
-        <CameraFollow position={positions[activeRole]} />
-      </SceneAtmosphere>
+/** First-person Explorer scene. The Navigator never mounts this canvas. */
+export function WorldCanvas({ onObservationChange }: WorldCanvasProps) {
+  return <div className="absolute inset-0 overflow-hidden bg-slate-950" aria-label="First-person Deaf Explorer view of the storm mountain village">
+    <Canvas shadows camera={{ position: [EXPLORER_START[0], 1.62, EXPLORER_START[2]], fov: 72 }} dpr={[1, 1.35]}>
+      <LostPathWorld />
+      <FirstPersonController onObservationChange={onObservationChange} />
+      <PointerLockControls minPolarAngle={0.72} maxPolarAngle={2.42} />
     </Canvas>
   </div>;
 }
 
-function MovementController({ activeRole, positions, onPositionsChange, onMovement, onStopped }: WorldCanvasProps) {
+function FirstPersonController({ onObservationChange }: WorldCanvasProps) {
+  const { camera } = useThree();
   const keys = useRef(new Set<string>());
-  const lastPosition = useRef<WorldPosition>(positions[activeRole]);
-  const speed = 4.2;
+  const position = useRef(new THREE.Vector3(EXPLORER_START[0], 0, EXPLORER_START[2]));
+  const actor = useRef<THREE.Group>(null);
+  const lastObservationKey = useRef("");
+  const [moving, setMoving] = useState(false);
+  const [running, setRunning] = useState(false);
+  const forward = useMemo(() => new THREE.Vector3(), []);
+  const right = useMemo(() => new THREE.Vector3(), []);
+  const input = useMemo(() => new THREE.Vector2(), []);
+
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (["w", "a", "s", "d", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.key)) event.preventDefault();
-      keys.current.add(event.key.toLowerCase());
+      const key = event.key.toLowerCase();
+      if (["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright", "shift"].includes(key)) event.preventDefault();
+      keys.current.add(key);
     };
     const onKeyUp = (event: KeyboardEvent) => keys.current.delete(event.key.toLowerCase());
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("keyup", onKeyUp);
     return () => { window.removeEventListener("keydown", onKeyDown); window.removeEventListener("keyup", onKeyUp); };
   }, []);
-  useEffect(() => { lastPosition.current = positions[activeRole]; }, [activeRole, positions]);
-  useFrame((_, delta) => {
-    const direction = new THREE.Vector2(0, 0);
-    if (keys.current.has("w") || keys.current.has("arrowup")) direction.y -= 1;
-    if (keys.current.has("s") || keys.current.has("arrowdown")) direction.y += 1;
-    if (keys.current.has("a") || keys.current.has("arrowleft")) direction.x -= 1;
-    if (keys.current.has("d") || keys.current.has("arrowright")) direction.x += 1;
-    if (direction.lengthSq() === 0) { onStopped?.(activeRole); return; }
-    direction.normalize().multiplyScalar(speed * Math.min(delta, 0.05));
-    const current = lastPosition.current;
-    const next: WorldPosition = [current[0] + direction.x, current[1], current[2] + direction.y];
-    if (!canOccupy(next[0], next[2])) { onStopped?.(activeRole); return; }
-    lastPosition.current = next;
-    onPositionsChange({ ...positions, [activeRole]: next });
-    onMovement(activeRole, next);
-  });
-  return null;
-}
 
-function CameraFollow({ position }: { position: WorldPosition }) {
-  const { camera } = useThree();
-  const target = useMemo(() => new THREE.Vector3(), []);
   useFrame((_, delta) => {
-    const desired = new THREE.Vector3(position[0] + 7, 7.5, position[2] + 8);
-    camera.position.lerp(desired, 1 - Math.pow(0.001, Math.min(delta, 0.05)));
-    target.set(position[0], 0.8, position[2]);
-    camera.lookAt(target);
+    input.set(0, 0);
+    if (keys.current.has("w") || keys.current.has("arrowup")) input.y += 1;
+    if (keys.current.has("s") || keys.current.has("arrowdown")) input.y -= 1;
+    if (keys.current.has("a") || keys.current.has("arrowleft")) input.x -= 1;
+    if (keys.current.has("d") || keys.current.has("arrowright")) input.x += 1;
+    const isRunning = keys.current.has("shift") && input.lengthSq() > 0;
+    const isMoving = input.lengthSq() > 0;
+    setMoving((current) => current === isMoving ? current : isMoving);
+    setRunning((current) => current === isRunning ? current : isRunning);
+    if (isMoving) {
+      input.normalize();
+      camera.getWorldDirection(forward);
+      forward.y = 0;
+      forward.normalize();
+      right.crossVectors(forward, camera.up).normalize();
+      const speed = (isRunning ? 5.8 : 3.5) * Math.min(delta, 0.05);
+      const candidateX = position.current.x + (forward.x * input.y + right.x * input.x) * speed;
+      const candidateZ = position.current.z + (forward.z * input.y + right.z * input.x) * speed;
+      if (!canOccupy(candidateX, candidateZ, 0.42)) {
+        setMoving(false);
+        setRunning(false);
+        return;
+      }
+      position.current.x = candidateX;
+      position.current.z = candidateZ;
+    }
+    camera.position.set(position.current.x, 1.62, position.current.z);
+    if (actor.current) actor.current.position.copy(position.current);
+    const observation = getWorldObservation(position.current.x, position.current.z);
+    const key = `${observation.zone}:${observation.nearbyPath ?? "none"}:${observation.hazard ?? "none"}`;
+    if (key !== lastObservationKey.current) {
+      lastObservationKey.current = key;
+      onObservationChange(observation);
+    }
   });
-  return null;
+
+  return <GLTFCharacter role="deaf-explorer" position={[0, 0, 0]} active animationMode={moving ? "walk" : running ? "walk" : "idle"} groupRef={actor} />;
 }

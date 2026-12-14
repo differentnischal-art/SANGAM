@@ -1,5 +1,5 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": { "noEmit": false, "outDir": ".phase1-test-build", "module": "commonjs", "moduleResolution": "node", "incremental": false },
-  "include": ["types/index.ts", "game/data/index.ts", "game/data/index.test.ts", "game/events/index.ts", "game/events/index.test.ts", "game/systems/**/*.ts", "game/core/**/*.ts", "lib/session/**/*.ts", "components/environment/collision.ts", "components/environment/collision.test.ts"]
+  "include": ["types/index.ts", "game/data/index.ts", "game/data/index.test.ts", "game/events/index.ts", "game/events/index.test.ts", "game/systems/**/*.ts", "game/core/**/*.ts", "lib/session/**/*.ts", "components/environment/collision.ts", "components/environment/collision.test.ts", "components/environment/world-layout.ts", "components/environment/world-layout.test.ts", "components/environment/asset-integrity.test.ts"]
 }

@@ -2,7 +2,7 @@
 
 import { useGLTF } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, type Ref } from "react";
 import * as SkeletonUtils from "three/addons/utils/SkeletonUtils.js";
 import * as THREE from "three";
 import type { Group } from "three";
@@ -10,9 +10,9 @@ import type { PlayerRole } from "@/types";
 import { CHARACTER_ASSETS } from "./assets";
 
 export type CharacterAnimationMode = "idle" | "walk" | "tpose";
-interface GLTFCharacterProps { role: PlayerRole; position: [number, number, number]; active: boolean; animationMode?: CharacterAnimationMode; }
+interface GLTFCharacterProps { role: PlayerRole; position: [number, number, number]; active: boolean; animationMode?: CharacterAnimationMode; groupRef?: Ref<Group>; }
 
-export function GLTFCharacter({ role, position, active, animationMode = "idle" }: GLTFCharacterProps) {
+export function GLTFCharacter({ role, position, active, animationMode = "idle", groupRef }: GLTFCharacterProps) {
   const modelUrl = role === "blind-pathfinder" ? CHARACTER_ASSETS.pathfinder : CHARACTER_ASSETS.explorer;
   const { scene } = useGLTF(modelUrl);
   const { animations } = useGLTF(CHARACTER_ASSETS.animations);
@@ -22,7 +22,8 @@ export function GLTFCharacter({ role, position, active, animationMode = "idle" }
   const scale = useMemo(() => {
     const bounds = new THREE.Box3().setFromObject(clone);
     const height = Math.max(bounds.max.y - bounds.min.y, 0.001);
-    return 2.1 / height;
+    // The reference character is approximately 1.8 m tall; keep all downloaded landmarks in this scale.
+    return 1.8 / height;
   }, [clone]);
 
   useEffect(() => {
@@ -46,7 +47,7 @@ export function GLTFCharacter({ role, position, active, animationMode = "idle" }
 
   useFrame((_, delta) => mixer.update(delta));
 
-  return <group ref={group} position={position} scale={scale}>
+  return <group ref={(node) => { group.current = node; if (typeof groupRef === "function") groupRef(node); else if (groupRef) groupRef.current = node; }} position={position} scale={scale}>
     <primitive object={clone} />
     <pointLight color={role === "blind-pathfinder" ? "#39c6c8" : "#f4a261"} intensity={active ? 0.45 : 0.15} distance={2.5} position={[0, 1.2, 0]} />
   </group>;

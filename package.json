@@ -13,7 +13,7 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
-    "test": "tsc -p tsconfig.test.json && node --test .phase1-test-build/game/data/index.test.js .phase1-test-build/game/events/index.test.js .phase1-test-build/game/systems/index.test.js .phase1-test-build/game/core/index.test.js .phase1-test-build/lib/session/index.test.js .phase1-test-build/components/environment/collision.test.js"
+    "test": "tsc -p tsconfig.test.json && node --test .phase1-test-build/game/data/index.test.js .phase1-test-build/game/events/index.test.js .phase1-test-build/game/systems/index.test.js .phase1-test-build/game/core/index.test.js .phase1-test-build/lib/session/index.test.js .phase1-test-build/components/environment/collision.test.js .phase1-test-build/components/environment/world-layout.test.js .phase1-test-build/components/environment/asset-integrity.test.js"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",
