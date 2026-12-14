@@ -36,6 +36,10 @@ All modules must import shared types from `@/types` (`types/index.ts`) rather th
 
 All actions carry `playerId`, `role`, and `timestamp` through `ActionContext`. This keeps identity and role validation server-authoritative without coupling the contracts to a transport. Persistence is intentionally outside the game/data boundary; Supabase variables are placeholders in `.env.example` for a future data-access layer.
 
+## Phase 2 systems
+
+`game/events/` provides a synchronous typed `GameEventBus`. `game/systems/timer.ts` derives elapsed and remaining time from timestamps, pause state, accumulated pause time, and penalties; it does not use browser intervals. `scouting.ts` and `route-decision.ts` are immutable state transformations that validate action identity, role, connection, phase, and route agreement. They do not own the Phase 3 reducer or session lifecycle.
+
 ## Module Ownership
 
 - `components/environment/`: 3D scene, terrain, paths, landmarks, movement.

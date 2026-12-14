@@ -51,12 +51,14 @@ export interface EnvironmentalClue {
 export interface GameState { missionId: "the-lost-path"; phase: MissionPhase; sessionMode: SessionMode; activeLocalRole: PlayerRole; players: Record<PlayerRole, PlayerState>; timer: MissionTimer; riddleSolved: boolean; scoutedPaths: Record<PathId, boolean>; clues: EnvironmentalClue[]; sharedClueIds: string[]; routeDecision: RouteDecision | null; messages: GameMessage[]; outcomeReason: string | null; }
 
 export interface ActionContext { playerId: string; role: PlayerRole; timestamp: number; }
+type Action<T extends string, P extends object = object> = { type: T } & ActionContext & P;
 export type GameAction =
-  | ({ type: "START_MISSION" | "ADVANCE_TO_RIDDLE" | "ENTER_JUNCTION" | "SOLVE_RIDDLE" | "CANCEL_ROUTE" | "COMPLETE_OBSTACLE" | "DELIVER_MEDICINE" | "RESTART_MISSION" | "TICK_TIMER" } & ActionContext)
-  | ({ type: "SCOUT_PATH" | "PROPOSE_ROUTE" | "CONFIRM_ROUTE" } & ActionContext & { pathId: PathId })
-  | ({ type: "REVIEW_CLUE" | "SHARE_CLUE" } & ActionContext & { clueId: string })
-  | ({ type: "SET_PLAYER_CONNECTION" } & ActionContext & { connected: boolean })
-  | ({ type: "SEND_MESSAGE" } & ActionContext & { text: string });
+  | Action<"START_MISSION"> | Action<"ADVANCE_TO_RIDDLE"> | Action<"ENTER_JUNCTION"> | Action<"SOLVE_RIDDLE">
+  | Action<"CANCEL_ROUTE"> | Action<"COMPLETE_OBSTACLE"> | Action<"DELIVER_MEDICINE"> | Action<"RESTART_MISSION"> | Action<"TICK_TIMER">
+  | Action<"SCOUT_PATH", { pathId: PathId }> | Action<"PROPOSE_ROUTE", { pathId: PathId }> | Action<"CONFIRM_ROUTE", { pathId: PathId }>
+  | Action<"REVIEW_CLUE", { clueId: string }> | Action<"SHARE_CLUE", { clueId: string }>
+  | Action<"SET_PLAYER_CONNECTION", { connected: boolean }>
+  | Action<"SEND_MESSAGE", { text: string }>;
 export interface ActionResult { valid: boolean; reason?: string; state?: GameState; }
 
 export interface RouteDecision {

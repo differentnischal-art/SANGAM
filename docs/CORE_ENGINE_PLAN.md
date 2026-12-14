@@ -2,7 +2,7 @@
 
 **Mission:** The Lost Path  
 **Related documents:** [prd.md](../prd.md), [architecture.md](../architecture.md), [shared-contracts.md](./shared-contracts.md)  
-**Status:** Refined plan (awaiting approval; no code implemented yet)
+**Status:** Phase 2 implemented; awaiting approval before Phase 3
 
 ---
 

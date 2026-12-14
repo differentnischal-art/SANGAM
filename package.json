@@ -9,7 +9,7 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
-    "test": "tsc -p tsconfig.test.json && node --test .phase1-test-build/game/data/index.test.js"
+    "test": "tsc -p tsconfig.test.json && node --test .phase1-test-build/game/data/index.test.js .phase1-test-build/game/events/index.test.js .phase1-test-build/game/systems/index.test.js"
   },
   "dependencies": {
     "next": "^15.3.0",
