@@ -1,0 +1,57 @@
+"use client";
+
+import { useGLTF } from "@react-three/drei";
+import { useFrame } from "@react-three/fiber";
+import { useEffect, useMemo, useRef } from "react";
+import * as SkeletonUtils from "three/addons/utils/SkeletonUtils.js";
+import * as THREE from "three";
+import type { Group } from "three";
+import type { PlayerRole } from "@/types";
+import { CHARACTER_ASSETS } from "./assets";
+
+export type CharacterAnimationMode = "idle" | "walk" | "tpose";
+interface GLTFCharacterProps { role: PlayerRole; position: [number, number, number]; active: boolean; animationMode?: CharacterAnimationMode; }
+
+export function GLTFCharacter({ role, position, active, animationMode = "idle" }: GLTFCharacterProps) {
+  const modelUrl = role === "blind-pathfinder" ? CHARACTER_ASSETS.pathfinder : CHARACTER_ASSETS.explorer;
+  const { scene } = useGLTF(modelUrl);
+  const { animations } = useGLTF(CHARACTER_ASSETS.animations);
+  const group = useRef<Group>(null);
+  const clone = useMemo(() => SkeletonUtils.clone(scene), [scene]);
+  const mixer = useMemo(() => new THREE.AnimationMixer(clone), [clone]);
+  const scale = useMemo(() => {
+    const bounds = new THREE.Box3().setFromObject(clone);
+    const height = Math.max(bounds.max.y - bounds.min.y, 0.001);
+    return 2.1 / height;
+  }, [clone]);
+
+  useEffect(() => {
+    clone.traverse((object) => {
+      if (object instanceof THREE.Mesh) {
+        object.castShadow = true;
+        object.receiveShadow = true;
+      }
+    });
+  }, [clone]);
+
+  useEffect(() => {
+    const clipName = animationMode === "tpose" ? "A_TPose" : animationMode === "walk" ? "Walk_Carry_Loop" : "Idle_No_Loop";
+    const clip = animations.find((candidate) => candidate.name === clipName) ?? animations[0];
+    if (!clip) return;
+    mixer.stopAllAction();
+    const action = mixer.clipAction(clip, clone);
+    action.reset().fadeIn(0.15).play();
+    return () => { action.fadeOut(0.1); mixer.stopAllAction(); };
+  }, [animationMode, animations, clone, mixer]);
+
+  useFrame((_, delta) => mixer.update(delta));
+
+  return <group ref={group} position={position} scale={scale}>
+    <primitive object={clone} />
+    <pointLight color={role === "blind-pathfinder" ? "#39c6c8" : "#f4a261"} intensity={active ? 0.45 : 0.15} distance={2.5} position={[0, 1.2, 0]} />
+  </group>;
+}
+
+useGLTF.preload(CHARACTER_ASSETS.pathfinder);
+useGLTF.preload(CHARACTER_ASSETS.explorer);
+useGLTF.preload(CHARACTER_ASSETS.animations);

@@ -1,0 +1,13 @@
+"use client";
+
+import { useGLTF } from "@react-three/drei";
+import { useMemo } from "react";
+import type { ThreeElements } from "@react-three/fiber";
+
+interface EnvironmentModelProps extends Omit<ThreeElements["group"], "scale"> { url: string; scale?: number | [number, number, number]; }
+
+export function EnvironmentModel({ url, scale = 1, ...props }: EnvironmentModelProps) {
+  const { scene } = useGLTF(url);
+  const instance = useMemo(() => scene.clone(true), [scene]);
+  return <group {...props} scale={scale}><primitive object={instance} /></group>;
+}

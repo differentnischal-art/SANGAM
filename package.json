@@ -1,4 +1,8 @@
+
 {
+  "overrides": {
+    "postcss": "^8.5.35"
+  },
   "name": "sangam",
   "version": "0.1.0",
   "private": true,
@@ -9,12 +13,15 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
-    "test": "tsc -p tsconfig.test.json && node --test .phase1-test-build/game/data/index.test.js .phase1-test-build/game/events/index.test.js .phase1-test-build/game/systems/index.test.js .phase1-test-build/game/core/index.test.js .phase1-test-build/lib/session/index.test.js"
+    "test": "tsc -p tsconfig.test.json && node --test .phase1-test-build/game/data/index.test.js .phase1-test-build/game/events/index.test.js .phase1-test-build/game/systems/index.test.js .phase1-test-build/game/core/index.test.js .phase1-test-build/lib/session/index.test.js .phase1-test-build/components/environment/collision.test.js"
   },
   "dependencies": {
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
     "next": "^15.3.0",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.0",
@@ -22,6 +29,7 @@
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "@types/three": "^0.187.0",
     "eslint": "^9.0.0",
     "eslint-config-next": "^15.3.0",
     "tailwindcss": "^4.0.0",
