@@ -1,3 +1,4 @@
+AIM:Publishing this game
 SANGAM --- The Lost Path
 A small cooperative accessibility-focused adventure game. Two players
 work together to deliver medicine to a village cut off by a landslide.
